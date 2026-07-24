@@ -1,0 +1,356 @@
+{
+  "metadata": {
+    "title": "Adaptive Token Pruning for Efficient Long-Document Transformers",
+    "authors": [
+      "Maya Herrera",
+      "Tobias Lindqvist",
+      "Priya Raghunathan"
+    ],
+    "year": "2026",
+    "venue": "arXiv",
+    "doi": null,
+    "arxiv_id": "2603.11482",
+    "keywords": [
+      "token pruning",
+      "long documents",
+      "efficient transformers"
+    ]
+  },
+  "analysis": {
+    "problem_statement": "Self-attention scales quadratically with sequence length, which makes full-document inference expensive for tasks such as contract review and scientific summarisation.",
+    "hypothesis": "Attention mass in the earliest encoder layers is a sufficient statistic for token importance, so pruning on that signal preserves task accuracy at much lower compute.",
+    "methodology": "Adaptive Token Pruning scores each token by the column attention mass it receives in layers one and two, normalises the scores across the sequence, and drops the lowest-scoring tokens before layer three executes. Positions of surviving tokens are preserved, special tokens and paragraph-initial sentences are exempt, and the pruning ratio is set per document from the score distribution with a 20 to 70 percent retention band. No gradient updates are required and the encoder stays frozen.",
+    "datasets": [
+      "QASPER",
+      "ContractNLI",
+      "GovReport",
+      "Internal corpus of 4,200 maintenance reports"
+    ],
+    "experiments": [
+      {
+        "name": "Accuracy retention versus baselines",
+        "setup": "Four benchmarks, three frozen encoders, compared against unpruned, random and fixed-ratio pruning.",
+        "result": "98.1 percent of full-model F1 retained at 46 percent tokens removed, versus 71.4 percent for random pruning and 92.7 percent for fixed-ratio pruning."
+      },
+      {
+        "name": "Latency and memory",
+        "setup": "Single NVIDIA A10, batch size one, median of 500 runs.",
+        "result": "Median latency falls from 412 ms to 217 ms and peak memory falls by 38 percent."
+      },
+      {
+        "name": "Exemption ablation",
+        "setup": "Retention scores compared with human relevance judgements on 300 QASPER documents.",
+        "result": "Removing the special-token exemption costs 4.3 F1; correlation with human judgements is rho 0.61."
+      }
+    ],
+    "key_findings": [
+      "Adaptive Token Pruning removes 46 percent of tokens while retaining 98.1 percent of full-model F1.",
+      "Median latency drops by 1.9x and peak memory by 38 percent on a single A10 GPU.",
+      "Per-document adaptivity is worth 5.4 points of retained performance over a fixed 50 percent ratio.",
+      "Summarisation degrades more than extraction, retaining only 94.2 percent of ROUGE-L on GovReport."
+    ],
+    "limitations": [
+      "All experiments use English documents.",
+      "Only encoder-only models are evaluated; decoder attention is untested.",
+      "Documents with evidence in the final ten percent of the text account for 63 percent of pruning errors."
+    ],
+    "evidence": [
+      "removes 46 percent of tokens on average",
+      "retaining 98.1 percent of the full-model F1",
+      "Median latency falls from 412 ms to 217 ms",
+      "rho = 0.61"
+    ]
+  },
+  "summary": {
+    "executive_summary": "Transformer encoders scale quadratically with sequence length, so full-document inference on contracts and scientific papers is slow and expensive, and the usual fixes require retraining an encoder that a team may not own. This paper asks whether a frozen model can decide at inference time which tokens it may discard. The authors introduce Adaptive Token Pruning, which scores each token by the attention mass it receives in the first two encoder layers, then removes the lowest-scoring tokens before the remaining layers run, choosing the pruning ratio per document rather than globally. Across four long-document benchmarks and three encoder sizes, the method removes about 46 percent of tokens while retaining 98.1 percent of full-model F1, cuts median latency from 412 to 217 milliseconds, and lowers peak memory by 38 percent; random pruning at the same ratio retains only 71.4 percent. The main caveat is coverage-oriented work: summarisation on GovReport degrades, and documents whose evidence sits in the final tenth of the text account for most pruning errors.",
+    "one_line_takeaway": "Scoring tokens by early-layer attention lets a frozen encoder drop nearly half its input with almost no accuracy loss."
+  },
+  "citations": {
+    "citations": [
+      {
+        "raw": "Vaswani, A., Shazeer, N., Parmar, N., et al. Attention is all you need. Advances in Neural Information Processing Systems, 2017.",
+        "authors": "Vaswani et al.",
+        "title": "Attention is all you need",
+        "year": "2017",
+        "venue": "NeurIPS",
+        "is_key": true,
+        "relevance": "The transformer architecture whose attention matrices the pruning score is computed from."
+      },
+      {
+        "raw": "Devlin, J., Chang, M., Lee, K., Toutanova, K. BERT: Pre-training of deep bidirectional transformers for language understanding. NAACL, 2019.",
+        "authors": "Devlin et al.",
+        "title": "BERT: Pre-training of deep bidirectional transformers",
+        "year": "2019",
+        "venue": "NAACL",
+        "is_key": false,
+        "relevance": "Origin of the encoder family the method is applied to."
+      },
+      {
+        "raw": "Beltagy, I., Peters, M., Cohan, A. Longformer: The long-document transformer. arXiv preprint, 2020.",
+        "authors": "Beltagy et al.",
+        "title": "Longformer: The long-document transformer",
+        "year": "2020",
+        "venue": "arXiv",
+        "is_key": true,
+        "relevance": "Sparse-attention baseline the paper positions itself against."
+      },
+      {
+        "raw": "Zaheer, M., Guruganesh, G., Dubey, A., et al. Big Bird: Transformers for longer sequences. NeurIPS, 2020.",
+        "authors": "Zaheer et al.",
+        "title": "Big Bird: Transformers for longer sequences",
+        "year": "2020",
+        "venue": "NeurIPS",
+        "is_key": true,
+        "relevance": "Second sparse-attention baseline requiring pretraining."
+      },
+      {
+        "raw": "Hou, L., Pang, R., Zhou, T., et al. Token dropping for efficient BERT pretraining. ACL, 2022.",
+        "authors": "Hou et al.",
+        "title": "Token dropping for efficient BERT pretraining",
+        "year": "2022",
+        "venue": "ACL",
+        "is_key": true,
+        "relevance": "Closest prior work; prunes during training rather than at inference."
+      },
+      {
+        "raw": "Dasigi, P., Lo, K., Beltagy, I., et al. A dataset of information-seeking questions and answers anchored in research papers. NAACL, 2021.",
+        "authors": "Dasigi et al.",
+        "title": "QASPER dataset",
+        "year": "2021",
+        "venue": "NAACL",
+        "is_key": true,
+        "relevance": "Provides the QASPER evaluation benchmark."
+      },
+      {
+        "raw": "Bolya, D., Fu, C., Dai, X., et al. Token merging: Your ViT but faster. ICLR, 2023.",
+        "authors": "Bolya et al.",
+        "title": "Token merging: Your ViT but faster",
+        "year": "2023",
+        "venue": "ICLR",
+        "is_key": false,
+        "relevance": "Vision analogue of token reduction, cited as motivation."
+      },
+      {
+        "raw": "Koreeda, Y., Manning, C. ContractNLI: A dataset for document-level natural language inference for contracts. Findings of EMNLP, 2021.",
+        "authors": "Koreeda and Manning",
+        "title": "ContractNLI",
+        "year": "2021",
+        "venue": "Findings of EMNLP",
+        "is_key": true,
+        "relevance": "Provides the ContractNLI evaluation benchmark."
+      },
+      {
+        "raw": "Lewis, P., Perez, E., Piktus, A., et al. Retrieval-augmented generation for knowledge-intensive NLP tasks. NeurIPS, 2020.",
+        "authors": "Lewis et al.",
+        "title": "Retrieval-augmented generation",
+        "year": "2020",
+        "venue": "NeurIPS",
+        "is_key": false,
+        "relevance": "Chunking alternative discussed in related work."
+      },
+      {
+        "raw": "Huang, L., Cao, S., Parulian, N., et al. Efficient attentions for long document summarization. NAACL, 2021.",
+        "authors": "Huang et al.",
+        "title": "Efficient attentions for long document summarization",
+        "year": "2021",
+        "venue": "NAACL",
+        "is_key": false,
+        "relevance": "Related efficiency work on summarisation."
+      },
+      {
+        "raw": "He, P., Liu, X., Gao, J., Chen, W. DeBERTa: Decoding-enhanced BERT with disentangled attention. ICLR, 2021.",
+        "authors": "He et al.",
+        "title": "DeBERTa",
+        "year": "2021",
+        "venue": "ICLR",
+        "is_key": true,
+        "relevance": "One of the three frozen encoders evaluated."
+      },
+      {
+        "raw": "Tay, Y., Dehghani, M., Bahri, D., Metzler, D. Efficient transformers: A survey. ACM Computing Surveys, 2022.",
+        "authors": "Tay et al.",
+        "title": "Efficient transformers: A survey",
+        "year": "2022",
+        "venue": "ACM Computing Surveys",
+        "is_key": false,
+        "relevance": "Survey framing the efficiency literature."
+      }
+    ],
+    "key_papers": [
+      "Attention is all you need",
+      "Longformer: The long-document transformer",
+      "Token dropping for efficient BERT pretraining"
+    ],
+    "notes": null
+  },
+  "insights": {
+    "takeaways": [
+      "Attention mass from the first two layers is enough to rank token importance, so pruning can be added to an existing service without retraining.",
+      "Set the pruning ratio per document from the score distribution; a fixed 50 percent ratio costs 5.4 points of retained performance.",
+      "Keep special tokens exempt from pruning: removing that exemption costs 4.3 F1, far more than the paragraph-initial rule.",
+      "Expect extraction and question answering to survive pruning better than summarisation, which needs broad coverage."
+    ],
+    "implications": [
+      "Inference-time efficiency work can target frozen third-party encoders, which changes the build-versus-reuse calculation for platform teams.",
+      "Evaluation of pruning methods should report where in the document the evidence sits, since position drives most of the errors."
+    ],
+    "applications": [
+      "Contract review pipelines that encode long agreements under a latency budget.",
+      "Literature triage over scientific PDFs where cost per document matters.",
+      "On-device or single-GPU serving where peak memory is the binding constraint."
+    ],
+    "open_questions": [
+      "Does the retention score transfer to morphologically rich, non-English languages?",
+      "Can the position bias toward late-document evidence be corrected without retraining?",
+      "Does the same early-layer signal work for decoder-only architectures?"
+    ],
+    "audience": "Engineers serving long-document encoders under latency or cost constraints."
+  },
+  "source": "samples/sample_paper.txt",
+  "page_count": null,
+  "stage_reports": [
+    {
+      "stage": "analysis",
+      "attempts": 1,
+      "approved": true,
+      "final_score": 8.5,
+      "best_score": 8.5,
+      "accepted_below_threshold": false,
+      "history": [
+        {
+          "stage": "analysis",
+          "attempt": 1,
+          "score": 8.5,
+          "rubric": {
+            "accuracy": 8.5,
+            "completeness": 8.5,
+            "clarity": 8.5,
+            "grounding": 8.5
+          },
+          "verdict": "approve",
+          "issues": [
+            "Evidence grounding: 4/4 quoted fragments were found verbatim in the paper."
+          ],
+          "unsupported_claims": [],
+          "feedback": "The draft is accurate and complete.",
+          "checks": [
+            "Evidence grounding: 4/4 quoted fragments were found verbatim in the paper."
+          ],
+          "reviewer": "llm+validator"
+        }
+      ],
+      "error": ""
+    },
+    {
+      "stage": "summary",
+      "attempts": 1,
+      "approved": true,
+      "final_score": 8.0,
+      "best_score": 8.0,
+      "accepted_below_threshold": false,
+      "history": [
+        {
+          "stage": "summary",
+          "attempt": 1,
+          "score": 8.0,
+          "rubric": {
+            "accuracy": 8.0,
+            "completeness": 8.0,
+            "clarity": 8.0,
+            "grounding": 8.0
+          },
+          "verdict": "approve",
+          "issues": [
+            "Executive summary length: 166 words (required 150-200)."
+          ],
+          "unsupported_claims": [],
+          "feedback": "The draft is accurate and complete.",
+          "checks": [
+            "Executive summary length: 166 words (required 150-200)."
+          ],
+          "reviewer": "llm+validator"
+        }
+      ],
+      "error": ""
+    },
+    {
+      "stage": "citations",
+      "attempts": 1,
+      "approved": true,
+      "final_score": 8.5,
+      "best_score": 8.5,
+      "accepted_below_threshold": false,
+      "history": [
+        {
+          "stage": "citations",
+          "attempt": 1,
+          "score": 8.5,
+          "rubric": {
+            "accuracy": 8.5,
+            "completeness": 8.5,
+            "clarity": 8.5,
+            "grounding": 8.5
+          },
+          "verdict": "approve",
+          "issues": [
+            "Reference grounding: 12/12 extracted entries were located in the paper's reference block.",
+            "Reference block appears to contain about 12 entries."
+          ],
+          "unsupported_claims": [],
+          "feedback": "The draft is accurate and complete.",
+          "checks": [
+            "Reference grounding: 12/12 extracted entries were located in the paper's reference block.",
+            "Reference block appears to contain about 12 entries."
+          ],
+          "reviewer": "llm+validator"
+        }
+      ],
+      "error": ""
+    },
+    {
+      "stage": "insights",
+      "attempts": 1,
+      "approved": true,
+      "final_score": 8.0,
+      "best_score": 8.0,
+      "accepted_below_threshold": false,
+      "history": [
+        {
+          "stage": "insights",
+          "attempt": 1,
+          "score": 8.0,
+          "rubric": {
+            "accuracy": 8.0,
+            "completeness": 8.0,
+            "clarity": 8.0,
+            "grounding": 8.0
+          },
+          "verdict": "approve",
+          "issues": [],
+          "unsupported_claims": [],
+          "feedback": "The draft is accurate and complete.",
+          "checks": [],
+          "reviewer": "llm"
+        }
+      ],
+      "error": ""
+    }
+  ],
+  "stats": {
+    "run_id": "c463a7ef",
+    "provider": "mock",
+    "model": "mock-1",
+    "started_at": "2026-07-24T06:25:29Z",
+    "finished_at": "2026-07-24T06:25:29Z",
+    "duration_seconds": 0.04,
+    "llm_calls": 9,
+    "input_tokens": 11851,
+    "output_tokens": 2651,
+    "estimated_cost_usd": 0.0,
+    "quality_threshold": 7.0,
+    "max_retries": 2
+  },
+  "warnings": [],
+  "errors": [],
+  "generated_at": "2026-07-24T06:25:29+00:00"
+}

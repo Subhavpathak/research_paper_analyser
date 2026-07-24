@@ -1,0 +1,24 @@
+%% Research Paper Analyzer — agent workflow (LangGraph)
+%% Render with: https://mermaid.live  or any Mermaid-aware Markdown viewer.
+flowchart TD
+    IN([Input: PDF file · URL · raw text]) --> BOSS[Boss Agent — intake<br/>load · split sections · metadata · delegate]
+
+    BOSS --> A[Paper Analyzer<br/>methodology · experiments · findings]
+    A --> RA{Review Agent — analysis<br/>score ≥ threshold?}
+    RA -- revise, max 2 retries --> A
+    RA -- retries spent, no draft --> FAIL([Abort: partial brief])
+    RA -- approve --> S[Summary Generator<br/>executive summary, 150–200 words]
+
+    S --> RS{Review Agent — summary<br/>score ≥ threshold?}
+    RS -- revise, max 2 retries --> S
+    RS -- approve --> C[Citation Extractor<br/>structured references · key works]
+
+    C --> RC{Review Agent — citations<br/>score ≥ threshold?}
+    RC -- revise, max 2 retries --> C
+    RC -- approve --> K[Key Insights ·bonus·<br/>takeaways · implications · applications]
+
+    K --> RK{Review Agent — insights<br/>score ≥ threshold?}
+    RK -- revise, max 2 retries --> K
+    RK -- approve --> COMB[Boss Agent — combine<br/>approved outputs + audit trail + run stats]
+
+    COMB --> OUT([Research brief: Markdown + JSON])
